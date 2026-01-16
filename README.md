@@ -1,97 +1,103 @@
-# API de Pregações - Betel Sermons
+# ✝️ API de Pregações - Betel Sermons
 
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
+![Status](https://img.shields.io/badge/Status-Em_Desenvolvimento-yellow) ![Java](https://img.shields.io/badge/Java-17-orange) ![Spring](https://img.shields.io/badge/Spring-Boot_3-green)
 
-Este repositório contém o backend da aplicação Betel Sermons, uma API RESTful desenvolvida em Java com Spring Boot. A API gerencia o cadastro e a visualização de pregações, com um sistema de autenticação para proteger as rotas administrativas.
+Este repositório contém o Back-end da aplicação **Betel Sermons**, uma API RESTful desenvolvida para gerenciar o acervo de cultos e pregações da Igreja.
+
+O projeto utiliza **Java com Spring Boot** e foca na segurança e integridade dos dados, implementando um sistema de autenticação via token (JWT) onde apenas administradores podem gerenciar o conteúdo, enquanto o acesso de leitura é público.
 
 ---
 
 ## ✨ Funcionalidades
 
--   **CRUD de Pregações:** Cadastro, Leitura, Atualização e Deleção de Pregações.
--   **Autenticação JWT:** Sistema de login para administradores com autenticação via JSON Web Token.
--   **Upload de Imagens:** Endpoint dedicado para o upload de imagens associadas às pregações.
--   **Acesso Público:** Endpoints abertos para a listagem e visualização dos detalhes das pregações por qualquer usuário.
--   **Segurança:** Rotas de criação, edição e exclusão protegidas, acessíveis apenas por administradores autenticados.
+- **CRUD de Pregações:** Cadastro, Leitura, Atualização e Deleção de sermões (com links de vídeo e fotos).
+- **Autenticação JWT:** Sistema de login seguro. Apenas usuários autenticados recebem o token para operações de escrita.
+- **Upload de Arquivos:** Endpoint dedicado para gerenciamento de imagens (capas das pregações).
+- **Segurança (Role Based):**
+  - 🔓 **Público:** Listar e visualizar pregações.
+  - 🔒 **Privado (Admin):** Criar, editar e excluir registros.
 
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 
--   **Java 17**
--   **Spring Boot 3**
--   **Spring Security** (Autenticação e Autorização)
--   **Spring Data JPA** (Persistência de dados)
--   **MySQL** (Banco de dados relacional)
--   **Maven** (Gerenciador de dependências)
--   **Lombok** (Redução de código boilerplate)
--   **JWT (Java JWT da Auth0)** (Geração e validação de tokens)
+* **Core:** Java 17, Spring Boot 3
+* **Segurança:** Spring Security, JWT (Auth0)
+* **Dados:** Spring Data JPA, MySQL
+* **Ferramentas:** Maven, Lombok
+* **Arquitetura:** REST API, Controller-Service-Repository
 
 ---
 
 ## 🚀 Como Executar o Projeto
 
-Siga os passos abaixo para executar o projeto localmente.
-
 ### Pré-requisitos
+* [JDK 17](https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html) ou superior.
+* [MySQL](https://dev.mysql.com/downloads/mysql/) rodando.
+* [Maven](https://maven.apache.org/download.cgi) (ou use o wrapper do projeto).
 
--   [Java Development Kit (JDK) 17](https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html) ou superior.
--   [Apache Maven](https://maven.apache.org/download.cgi) instalado.
--   Um servidor de banco de dados [MySQL](https://dev.mysql.com/downloads/mysql/) rodando.
--   Uma ferramenta de teste de API, como [Postman](https://www.postman.com/) ou [Insomnia](https://insomnia.rest/).
-
-### Passos para Instalação
+### Passo a Passo
 
 1.  **Clone o repositório:**
-    ```sh
-    git clone [URL_DO_SEU_REPOSITORIO_GIT]
-    cd [NOME_DA_PASTA_DO_PROJETO]
+    ```bash
+    git clone [https://github.com/Bryanninja/betel-api.git](https://github.com/Bryanninja/betel-api.git)
+    cd betel-api
     ```
 
 2.  **Configure o Banco de Dados:**
-    - Crie um novo banco de dados (schema) no seu MySQL com o nome `ibbetel`.
+    * Crie um schema no seu MySQL:
     ```sql
     CREATE DATABASE ibbetel;
     ```
 
-3.  **Configure as Variáveis de Ambiente:**
-    - Abra o arquivo `src/main/resources/application.properties`.
-    - Altere as propriedades `spring.datasource.username` e `spring.datasource.password` com as suas credenciais do MySQL.
-    - Se desejar, altere a chave secreta do JWT em `api.security.token.secret`.
+3.  **Variáveis de Ambiente:**
+    * Abra o arquivo `src/main/resources/application.properties` e configure suas credenciais:
     ```properties
-    spring.datasource.username=SEU_USUARIO_MYSQL
-    spring.datasource.password=SUA_SENHA_MYSQL
-    api.security.token.secret=outra-chave-super-secreta
+    spring.datasource.username=seu_usuario
+    spring.datasource.password=sua_senha
+    # Chave para assinar os tokens (use uma string longa e aleatória)
+    api.security.token.secret=sua_chave_secreta_aqui
     ```
 
 4.  **Execute a Aplicação:**
-    - Pelo terminal, na raiz do projeto, execute o comando Maven:
-    ```sh
+    ```bash
     mvn spring-boot:run
     ```
-    - Ou execute a classe principal `BetelSermonsApplication.java` pela sua IDE.
 
-5.  **Usuário Admin Padrão:**
-    - Na primeira vez que a aplicação iniciar, um usuário administrador padrão será criado com as seguintes credenciais:
-      - **username:** `admin`
-      - **password:** `admin123`
-    - Use essas credenciais para fazer o login e obter o token de autenticação.
+5.  **Acesso Admin Inicial:**
+    * Ao rodar pela primeira vez, o sistema criará um usuário padrão (via `CommandLineRunner` ou `data.sql` se configurado):
+    * **User:** `admin` / **Senha:** `admin123` (exemplo)
 
 ---
 
-## 📖 Endpoints da API
+## 📖 Documentação dos Endpoints
 
-A URL base para a API é `http://localhost:8080`.
+URL Base: `http://localhost:8080`
 
-### Autenticação
+### 🔐 Autenticação
 
-| Método HTTP | Endpoint           | Descrição                                 | Necessita Autenticação? |
-|-------------|--------------------|-------------------------------------------|-------------------------|
-| `POST`      | `/api/auth/login`  | Realiza o login do administrador e retorna um token JWT. | Não                     |
+| Método | Endpoint | Descrição | Auth? |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | Recebe usuário/senha e retorna o **Token JWT**. | ❌ Não |
+| `POST` | `/api/auth/register` | Cria um novo administrador (se habilitado). | ⚠️ Admin |
 
-**Exemplo de corpo da requisição `(Request Body)`:**
+### 📖 Pregações (Sermons)
+
+| Método | Endpoint | Descrição | Auth? |
+|---|---|---|---|
+| `GET` | `/api/sermons` | Lista todas as pregações cadastradas. | ❌ Não |
+| `GET` | `/api/sermons/{id}` | Busca os detalhes de uma pregação específica. | ❌ Não |
+| `POST` | `/api/sermons` | Cria uma nova pregação. | ✅ Sim |
+| `PUT` | `/api/sermons/{id}` | Atualiza dados de uma pregação. | ✅ Sim |
+| `DELETE` | `/api/sermons/{id}` | Remove uma pregação do banco. | ✅ Sim |
+
+**Exemplo de JSON para Criação (`POST /api/sermons`):**
+
 ```json
 {
-    "username": "admin",
-    "password": "admin123"
+  "title": "O Poder da Fé",
+  "description": "Pregação de domingo sobre hebreus 11.",
+  "videoUrl": "[https://youtube.com/](https://youtube.com/)...",
+  "coverImage": "url_da_imagem.jpg",
+  "preacher": "Pastor João"
 }
